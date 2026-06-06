@@ -1,0 +1,30 @@
+# Environments
+venv/
+env/
+.env
+backend/venv/
+
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+*.dll
+*.pyd
+
+# Databases
+*.db
+*.sqlite3
+
+# Data
+data/datasets/
+data/uploads/
+
+# OS generated files
+.DS_Store
+Thumbs.db
+
+# IDEs
+.idea/
+.vscode/
+*.swp

@@ -1,0 +1,72 @@
+services:
+  backend:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    container_name: blood_clot_api
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./backend/app:/app/app
+      - ./data:/app/data
+      - ./ml_modules:/app/ml_modules
+    environment:
+      - DATABASE_URL=postgresql://user:pass@db:5432/bloodclot
+      - MONGODB_URL=mongodb://mongodb:27017/bloodclot
+      - REDIS_URL=redis://redis:6379/0
+    depends_on:
+      - db
+      - mongodb
+      - redis
+
+  frontend:
+    build: ./frontend
+    container_name: blood_clot_dashboard
+    ports:
+      - "5173:5173"
+    volumes:
+      - ./frontend/src:/app/src
+    environment:
+      - VITE_API_URL=http://localhost:8000/api/v1
+    depends_on:
+      - backend
+
+  db:
+    image: postgres:15-alpine
+    environment:
+      - POSTGRES_USER=user
+      - POSTGRES_PASSWORD=pass
+      - POSTGRES_DB=bloodclot
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+
+  mongodb:
+    image: mongo:latest
+    ports:
+      - "27017:27017"
+    volumes:
+      - mongo_data:/data/db
+
+  redis:
+    image: redis:alpine
+    ports:
+      - "6379:6379"
+
+  simulation_worker:
+    build:
+      context: .
+      dockerfile: backend/Dockerfile
+    command: celery -A app.worker.celery_app worker --loglevel=info
+    volumes:
+      - ./backend/app:/app/app
+      - ./data:/app/data
+      - ./ml_modules:/app/ml_modules
+    depends_on:
+      - redis
+      - db
+
+volumes:
+  postgres_data:
+  mongo_data:
